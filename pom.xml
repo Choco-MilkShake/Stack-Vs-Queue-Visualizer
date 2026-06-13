@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ============================================================
+    [PROJECT SETUP - POM.XML]
+    ============================================================
+    File konfigurasi Maven untuk proyek DS Visualizer.
+    Aplikasi visualisasi struktur data (Stack vs Queue) berbasis JavaFX.
+
+    Dependency utama:
+    1. JavaFX (javafx-controls, javafx-graphics) — untuk GUI programmatic
+    2. ORMLite (ormlite-core, ormlite-jdbc) — ORM untuk mapping objek Java ke SQLite
+    3. SQLite JDBC (xerial) — driver JDBC untuk database SQLite
+
+    Plugin:
+    - maven-compiler-plugin — kompilasi Java 17
+    - javafx-maven-plugin — menjalankan aplikasi via `mvn javafx:run`
+    ============================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Identitas proyek Maven -->
+    <groupId>com.dsvisualizer</groupId>
+    <artifactId>dsvisualizer</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>DS Visualizer</name>
+    <description>
+        Aplikasi visualisasi struktur data interaktif (Stack vs Queue)
+        berbasis JavaFX sebagai proyek akhir mata kuliah Object-Oriented Programming.
+    </description>
+
+    <!-- Properti versi dependency agar mudah dikelola -->
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <javafx.version>21.0.2</javafx.version>
+        <ormlite.version>6.1</ormlite.version>
+        <sqlite.version>3.45.1.0</sqlite.version>
+    </properties>
+
+    <dependencies>
+        <!--
+            ====================================
+            [JAVAFX DEPENDENCIES]
+            ====================================
+            JavaFX Controls: menyediakan komponen UI seperti Button, Label,
+            TextField, ComboBox, TableView, BorderPane, HBox, VBox, dll.
+            JavaFX Graphics: menyediakan Scene, Stage, Shape (Rectangle),
+            dan rendering grafis untuk visualisasi node.
+        -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!--
+            ====================================
+            [ORMLITE DEPENDENCIES]
+            ====================================
+            ORMLite Core: library inti ORM untuk anotasi @DatabaseTable
+            dan @DatabaseField, serta TableUtils untuk auto-create tabel.
+            ORMLite JDBC: implementasi koneksi ke database via JDBC,
+            dibutuhkan untuk JdbcConnectionSource ke SQLite.
+        -->
+        <dependency>
+            <groupId>com.j256.ormlite</groupId>
+            <artifactId>ormlite-core</artifactId>
+            <version>${ormlite.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.j256.ormlite</groupId>
+            <artifactId>ormlite-jdbc</artifactId>
+            <version>${ormlite.version}</version>
+        </dependency>
+
+        <!--
+            ====================================
+            [SQLITE JDBC DRIVER]
+            ====================================
+            Driver JDBC untuk SQLite dari Xerial.
+            Memungkinkan Java terhubung ke file database SQLite (dsvisualizer.db)
+            tanpa memerlukan instalasi server database terpisah.
+            File .db dibuat otomatis saat pertama kali dijalankan.
+        -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>${sqlite.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                ====================================
+                [MAVEN COMPILER PLUGIN]
+                ====================================
+                Mengatur versi Java yang digunakan untuk kompilasi.
+                Source dan target diset ke Java 17 sesuai kebutuhan proyek.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>17</source>
+                    <target>17</target>
+                </configuration>
+            </plugin>
+
+            <!--
+                ====================================
+                [JAVAFX MAVEN PLUGIN]
+                ====================================
+                Plugin untuk menjalankan aplikasi JavaFX.
+                Karena ORMLite tidak kompatibel dengan Java Module System
+                (split packages), kita gunakan opsi JVM untuk menambahkan
+                modul JavaFX secara manual tanpa module-info.java.
+                Jalankan dengan: mvn javafx:run
+            -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.dsvisualizer.Main</mainClass>
+                    <options>
+                        <option>--add-opens</option>
+                        <option>javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</option>
+                    </options>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
